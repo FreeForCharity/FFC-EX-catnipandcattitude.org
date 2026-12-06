@@ -1,4 +1,4 @@
-import { Open_Sans, Lato, Faustina } from 'next/font/google'
+import localFont from 'next/font/local'
 
 // Only the three font families actually used by the template are loaded:
 //   - Open Sans  -> .aria-font / #header
@@ -9,34 +9,63 @@ import { Open_Sans, Lato, Faustina } from 'next/font/google'
 // have since been removed, so loading them just cost bytes and main-thread
 // work. Add a family back here (and a matching CSS rule) if you start using it.
 //
-// preload:false — the cloned pages render their above-the-fold content in
-// GoDaddy's own inline @font-face families (Raleway, Sacramento), so these
-// three template families only style the FFC chrome (cookie consent, skip
-// link, nav toggle) and the body default. Preloading them injected four
-// high-priority woff2 <link>s (~104 KiB) that competed with the LCP hero
-// image on the throttled connection and delayed it. With preload off they
-// still load lazily via next/font's @font-face and swap in (display:swap),
-// freeing the critical path for the hero image.
-export const openSans = Open_Sans({
-  subsets: ['latin'],
+// The fonts are SELF-HOSTED (src/app/fonts/<family>/, latin subset, normal
+// style, each directory carrying its OFL license). Open Sans and Faustina are
+// variable fonts, so each is ONE woff2 covering weights 300-800 (from the
+// @fontsource-variable 5.3.0 packages) — the same single file per family the
+// Google loader served. Lato has no variable build, so it keeps one static
+// file per weight (from @fontsource/lato 5.3.0). One file per weight for the
+// variable families would add seven preloaded requests and cost Lighthouse
+// performance. The Google loader in next/font
+// downloads the files from Google during `next build`, which made builds fail
+// whenever that fetch did (FreeForCharity/FFC-IN-Footer_Only_Template#163) — a
+// build must never depend on Google. `scripts/check-drift.mjs` rejects any
+// import of that loader, or any Google Fonts URL, under src/.
+//
+// next/font/local resolves `path` relative to THIS file, and every argument
+// must be a literal (the compiler reads it statically), so the sources are
+// spelled out rather than generated.
+//
+// preload:false: the cloned pages render their above-the-fold content in
+// their own inline @font-face families, so these three template families only
+// style the FFC chrome and the body default. Preloading them competed with
+// the LCP hero image; with preload off they still load via @font-face and
+// swap in (display: swap).
+export const openSans = localFont({
+  src: [
+    {
+      path: '../app/fonts/open-sans/open-sans-latin-wght-normal.woff2',
+      weight: '300 800',
+      style: 'normal',
+    },
+  ],
   display: 'swap',
   preload: false,
   variable: '--font-open-sans',
-  weight: ['400', '500', '600', '700', '800'],
+  adjustFontFallback: 'Arial',
 })
 
-export const lato = Lato({
-  subsets: ['latin'],
+export const lato = localFont({
+  src: [
+    { path: '../app/fonts/lato/lato-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../app/fonts/lato/lato-latin-700-normal.woff2', weight: '700', style: 'normal' },
+  ],
   display: 'swap',
   preload: false,
   variable: '--font-lato',
-  weight: ['400', '700'],
+  adjustFontFallback: 'Arial',
 })
 
-export const faustina = Faustina({
-  subsets: ['latin'],
+export const faustina = localFont({
+  src: [
+    {
+      path: '../app/fonts/faustina/faustina-latin-wght-normal.woff2',
+      weight: '300 800',
+      style: 'normal',
+    },
+  ],
   display: 'swap',
   preload: false,
   variable: '--font-faustina',
-  weight: ['400', '500', '600', '700'],
+  adjustFontFallback: 'Times New Roman',
 })
