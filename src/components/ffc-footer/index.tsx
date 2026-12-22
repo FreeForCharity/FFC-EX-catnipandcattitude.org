@@ -64,6 +64,13 @@ export default function FfcFooter() {
           <a href="https://freeforcharity.org" target="_blank" rel="noopener noreferrer">
             Free For Charity
           </a>
+          {' | '}
+          <a
+            href="https://github.com/FreeForCharity/FFC-EX-catnipandcattitude.org#manage-this-site"
+            rel="noopener"
+          >
+            Manage this site
+          </a>
           .
         </p>
       </div>
